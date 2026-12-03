@@ -57,6 +57,11 @@ export function patternTexture( id ) {
 // ---------------------------------------------------------------- preset library
 const M = ( name, cat, color, o = {} ) => ( { name, cat, spec: Object.assign( { color, metalness: 0, roughness: 0.5 }, o ) } );
 export const PRESETS = [
+	M( 'PLA matte', 'Printed', '#d8d8d8', { roughness: 0.58 } ),
+	M( 'PLA satin', 'Printed', '#d8d8d8', { roughness: 0.42, clearcoat: 0.15, clearcoatRoughness: 0.35 } ),
+	M( 'PLA silk', 'Printed', '#d8d8d8', { metalness: 0.25, roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.2 } ),
+	M( 'PETG', 'Printed', '#d8d8d8', { roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.08 } ),
+	M( 'PLA translucent', 'Printed', '#f2f2f2', { roughness: 0.35, transmission: 0.55, thickness: 0.003, ior: 1.46 } ),
 	M( 'Matte ABS', 'Plastic', '#c9ccd1', { roughness: 0.55 } ),
 	M( 'Gloss ABS', 'Plastic', '#e8e8ea', { roughness: 0.12, clearcoat: 0.6, clearcoatRoughness: 0.05 } ),
 	M( 'Soft-touch', 'Plastic', '#8f959d', { roughness: 0.78, sheen: 0.35, sheenRoughness: 0.5 } ),
@@ -273,6 +278,14 @@ export async function buildMaterial( spec, maxTex, prev ) {
 
 	m.needsUpdate = true;
 	return m;
+
+}
+
+/** Default look of a 3D-printed part (the PLA matte preset). */
+export function printedMaterial( color ) {
+
+	const sp = PRESETS[ 0 ].spec;
+	return new THREE.MeshPhysicalMaterial( { color, roughness: sp.roughness, metalness: 0 } );
 
 }
 

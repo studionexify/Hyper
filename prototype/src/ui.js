@@ -242,7 +242,7 @@ function onFileInit() {
 // ---- Lights
 function tabLights( b ) {
 
-	b.append( sec( 'Presets', [ chips( [ [ 'hero', 'Hero' ], [ 'three', 'Three-point' ], [ 'top', 'Top' ], [ 'rim', 'Rim' ], [ 'soft', 'Overcast' ], [ 'sun', 'Sun' ] ], () => '', v => { S.lights = lightPreset( v ); R.selLight = S.lights[ 0 ]?.id; ctx.E.updateEnvironment(); renderRight(); } ) ] ) );
+	b.append( sec( 'Presets', [ chips( [ [ 'print', 'Print studio' ], [ 'hero', 'Hero' ], [ 'three', 'Three-point' ], [ 'top', 'Top' ], [ 'rim', 'Rim' ], [ 'soft', 'Overcast' ], [ 'sun', 'Sun' ] ], () => '', v => { S.lights = lightPreset( v ); R.selLight = S.lights[ 0 ]?.id; ctx.E.updateEnvironment(); renderRight(); } ) ] ) );
 	const list = S.lights.map( l => h( 'div.lightrow' + ( R.selLight === l.id ? '.sel' : '' ), { onclick: () => { R.selLight = l.id; ctx.E.refreshLightHelpers(); ctx.E.invalidate(); renderRight(); } },
 		h( 'span.sq', { style: { background: '#' + kelvinToLinear( l.K ).map( v => Math.round( Math.pow( v, 1 / 2.2 ) * 255 ).toString( 16 ).padStart( 2, '0' ) ).join( '' ), opacity: l.on ? 1 : 0.3 } } ),
 		h( 'span.nm', l.name ),
@@ -300,6 +300,7 @@ function tabCamera( b ) {
 
 // ---- Scene (stage)
 const SCENARIOS = [
+	{ id: 'print', name: 'Print studio', sub: 'Grey sweep, soft top light', kit: 'sweep', color: '#e4e4e2', bg: 'match', lights: 'print', look: 'neutral', css: 'linear-gradient(#f0f0ef,#d6d6d4)' },
 	{ id: 'clean', name: 'Clean studio', sub: 'White sweep, hero light', kit: 'sweep', color: '#e3e0da', bg: 'match', lights: 'hero', look: 'clean', css: 'linear-gradient(#f4f2ee,#d9d5cd)' },
 	{ id: 'podium', name: 'Podium', sub: 'Warm plinth, soft top', kit: 'podium', color: '#e7ddd1', color2: '#cdb9a0', bg: 'match', lights: 'top', look: 'warm', css: 'radial-gradient(circle at 50% 75%,#f3e9dc 0 28%,#d9c9b3 30%)' },
 	{ id: 'steps', name: 'Steps', sub: 'Pastel blocks', kit: 'steps', color: '#b9d3ea', color2: '#e9c9a5', bg: 'match', lights: 'three', look: 'clean', css: 'linear-gradient(135deg,#b9d3ea 0 50%,#e9c9a5 50%)' },
@@ -312,7 +313,7 @@ const SCENARIOS = [
 function applyScenario( s ) {
 
 	S.stage.kit = s.kit; if ( s.color ) { S.stage.color = s.color; S.stage.bgColor = s.color; } if ( s.color2 ) S.stage.color2 = s.color2; S.stage.bg = s.bg;
-	S.lights = lightPreset( s.lights ); R.selLight = S.lights[ 0 ]?.id; S.post.look = s.look; S.post.tone = LOOKS[ s.look ]?.tone ?? 0; if ( s.id === 'sun' ) S.env.ambient = 0.6; else S.env.ambient = 0.35;
+	S.lights = lightPreset( s.lights ); R.selLight = S.lights[ 0 ]?.id; S.post.look = s.look; S.post.tone = LOOKS[ s.look ]?.tone ?? 0; S.env.ambient = s.id === 'sun' ? 0.6 : s.id === 'print' ? 0.22 : 0.35;
 	const m = R.models[ 0 ]; ctx.E.rebuildStage(); if ( m ) R.models.forEach( q => ctx.E.dropToFloor( q ) ); ctx.E.rebuildStage(); ctx.E.updateEnvironment( true ); renderRight();
 
 }

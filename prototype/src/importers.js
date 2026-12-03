@@ -5,11 +5,11 @@ import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { PLYLoader } from 'three/examples/jsm/loaders/PLYLoader.js';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
-import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { toCreasedNormals, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { toPhysical, defaultSpec, capTextureInPlace } from './materials.js';
+import { toPhysical, capTextureInPlace, printedMaterial } from './materials.js';
+import { parse3MF } from './threemf.ts';
 
 export const MODEL_EXT = [ 'glb', 'gltf', 'obj', 'stl', 'ply', 'fbx', '3mf', 'step', 'stp', 'iges', 'igs', 'brep' ];
 const ext = n => n.split( '.' ).pop().toLowerCase();
@@ -60,6 +60,44 @@ async function readStep( buf, kind ) {
 }
 
 /**
+ * 3MF from Modeller / NexSpiro / Bambu / Orca / Prusa: one part per object and filament colour, printed-plastic finish.
+ * (three's ThreeMFLoader ignores component p:path, so Bambu-style projects with object_N.model files come in wrong.)
+ */
+async function read3mf( buf ) {
+
+	const res = await parse3MF( buf );
+	const pal = res.filamentColors, colourOf = slot => pal[ slot ] || '#d8d8d8';
+	const g = new THREE.Group();
+	for ( const o of res.objects ) {
+
+		const n = o.soup.length / 9, bySlot = new Map();
+		for ( let t = 0; t < n; t ++ ) {
+
+			// color: 1-based per triangle (0 = object's own filament); filament: 0-based for the whole object
+			const slot = o.color ? ( o.color[ t ] ? o.color[ t ] - 1 : o.filament ?? 0 ) : o.filament ?? 0;
+			let a = bySlot.get( slot ); if ( ! a ) bySlot.set( slot, a = [] );
+			for ( let k = 0; k < 9; k ++ ) a.push( o.soup[ t * 9 + k ] );
+
+		}
+
+		for ( const [ slot, a ] of bySlot ) {
+
+			const geo = new THREE.BufferGeometry(); geo.setAttribute( 'position', new THREE.Float32BufferAttribute( a, 3 ) );
+			const mesh = new THREE.Mesh( smooth( geo, 30 ), printedMaterial( colourOf( slot ) ) );
+			mesh.name = bySlot.size > 1 ? `${o.name} · colour ${slot + 1}` : o.name;
+			g.add( mesh );
+
+		}
+
+	}
+
+	g.rotation.x = - Math.PI / 2; // 3MF is Z-up millimetres
+	g.scale.setScalar( 0.001 ); g.updateMatrixWorld( true );
+	return g;
+
+}
+
+/**
  * files: File[]  (a model plus optional .mtl / .bin / texture images that belong to it)
  * Resolves { group, name, ext, buffer(main file bytes) }.
  */
@@ -89,7 +127,7 @@ export async function importModelFiles( files, maxTex ) {
 	} else if ( e === 'stl' ) {
 
 		const geo = smooth( new STLLoader().parse( buffer ) );
-		obj = new THREE.Group(); obj.add( new THREE.Mesh( geo, new THREE.MeshPhysicalMaterial( { color: '#c9ccd1', roughness: 0.5 } ) ) );
+		obj = new THREE.Group(); obj.add( new THREE.Mesh( geo, printedMaterial( '#c9ccd1' ) ) );
 
 	} else if ( e === 'ply' ) {
 
@@ -103,7 +141,7 @@ export async function importModelFiles( files, maxTex ) {
 
 	} else if ( e === '3mf' ) {
 
-		obj = new ThreeMFLoader( manager ).parse( buffer );
+		obj = await read3mf( buffer );
 
 	} else {
 

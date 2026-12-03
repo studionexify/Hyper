@@ -14,9 +14,9 @@ export function defaultState() {
 		view: 'prepare',
 		units: 'auto',
 		camera: { pos: [ 0.36, 0.26, 0.62 ], target: [ 0, 0.09, 0 ], margin: 1.25, focal: 70, dof: false, fStop: 5.6, focusDist: 0.7, bookmarks: [] },
-		env: { base: 'studio', ambient: 0.25, ambientK: 6500, hdriIntensity: 1, rotation: 0 },
-		lights: lightPreset( 'hero' ),
-		stage: { kit: 'sweep', color: '#d8d4cd', color2: '#c9bba9', rough: 0.9, bg: 'match', bgColor: '#d8d4cd', ribs: false },
+		env: { base: 'studio', ambient: 0.22, ambientK: 6500, hdriIntensity: 1, rotation: 0 },
+		lights: lightPreset( 'print' ),
+		stage: { kit: 'sweep', color: '#e4e4e2', color2: '#c9bba9', rough: 1, bg: 'match', bgColor: '#e4e4e2', ribs: false },
 		post: defaultPost(),
 		render: { profile: 'integrated', tier: 1, samples: 64, bounces: 5, gpuLoad: 'low', denoise: 0.5, format: 'png', quality: 0.92, preview: 0.5, transparent: false, maxTex: 2048 },
 	};
@@ -47,6 +47,8 @@ export function lightPreset( id ) {
 	const L = ( o ) => newLight( o );
 	switch ( id ) {
 
+		// product shot of printed parts: big overhead box + broad front key + low fill, soft shadows, neutral grey sweep
+		case 'print': return [ L( { name: 'Overhead', az: 10, el: 72, dist: 1.6, w: 2.4, h: 2.4, soft: 1, intensity: 2.4, K: 6500 } ), L( { name: 'Front key', az: 40, el: 32, dist: 1.6, w: 1.8, h: 1.4, soft: 1, intensity: 0.8, K: 6500 } ), L( { name: 'Fill', az: - 70, el: 18, dist: 1.8, w: 2, h: 1.6, soft: 1, intensity: 0.3, K: 6500 } ) ];
 		case 'top': return [ L( { name: 'Top softbox', az: 0, el: 80, dist: 1.3, w: 1.4, h: 1.4, intensity: 8, K: 5600 } ), L( { name: 'Fill', type: 'softbox', az: 150, el: 20, dist: 1.8, w: 1.2, h: 1.2, intensity: 2, K: 6500 } ) ];
 		case 'rim': return [ L( { name: 'Rim left', type: 'strip', az: - 130, el: 28, dist: 1.4, w: 0.25, h: 1.4, intensity: 16, K: 7200 } ), L( { name: 'Rim right', type: 'strip', az: 130, el: 28, dist: 1.4, w: 0.25, h: 1.4, intensity: 16, K: 4200 } ), L( { name: 'Key', az: 10, el: 55, dist: 1.6, w: 1.2, h: 1.2, intensity: 4, K: 5600 } ) ];
 		case 'three': return [ L( { name: 'Key', az: 40, el: 35, dist: 1.4, w: 1, h: 1, intensity: 10, K: 5200 } ), L( { name: 'Fill', az: - 55, el: 15, dist: 1.8, w: 1.4, h: 1.4, intensity: 3, K: 6800 } ), L( { name: 'Back', type: 'strip', az: 180, el: 40, dist: 1.5, w: 1.6, h: 0.3, intensity: 12, K: 6500 } ) ];
